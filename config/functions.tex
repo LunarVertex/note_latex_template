@@ -1,0 +1,66 @@
+% config/functions.tex — 内容元素与文献链接的收尾配置
+
+% ---------- 列表 ----------
+\setlist{leftmargin=2em, itemsep=0.15em, parsep=0.15em, topsep=0.35em}
+\setlist[enumerate]{label=\arabic*.}
+\setlist[itemize]{label=\textbullet}
+
+% ---------- 图表 ----------
+\graphicspath{{figures/}{contents/}{./}}
+\DeclareGraphicsExtensions{.pdf,.eps,.png,.jpg,.jpeg}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------- 数学 ----------
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+% 行内公式使用常规字号；需要统一放大时再用 \displaystyle
+
+% ---------- 参考文献 ----------
+\bibliographystyle{plainnat}
+
+% 链接用独立的蓝灰 noteLink，与正文强调色（莓紫/砖红）和标题色（notePrimary）分开，
+% 避免“可点击”与“被强调”在视觉上混为一谈。
+\hypersetup{
+  colorlinks=true,
+  linkcolor=noteLink,
+  citecolor=noteLink,
+  urlcolor=noteLink,
+}
+
+% DOI 字段生成可点击外链（https://doi.org/...）
+% 不再单独显示“被引用于第 X 页”，而是把文献编号 [1] 本身做成跳回正文的链接
+\renewcommand*{\backref}[1]{}
+\makeatletter
+% 读取 .brf 时额外记录每条文献第一次被引用的页码
+% .brf 中形式为 \backcite{key}{{2}{1}{section.1}}；必须只取第一个组 {2}，
+% 否则页码宏会把后面的 {section.1} 一并带入链接目标（page.2{section.1}），导致跳转失效。
+\def\my@getpage#1#2#3{\def\my@pg{#1}}
+\let\my@orig@backcite\backcite
+\def\backcite#1#2{%
+  \@for\my@key:=#1\do{%
+    \begingroup
+      \my@getpage#2%
+      \global\expandafter\let\csname mybackrefpage@\my@key\endcsname\my@pg%
+    \endgroup
+  }%
+  \my@orig@backcite{#1}{#2}%
+}
+% 文献标签：保留 natbib 引用锚点，仅把方括号内的数字做成跳回正文的链接
+\def\NAT@anchor#1#2{%
+  \def\@tempa{#2}%
+  \@ifx{\@tempa\@empty}{%
+    \hyper@natanchorstart{#1\@extra@b@citeb}\hyper@natanchorend
+  }{%
+    \hyper@natanchorstart{#1\@extra@b@citeb}%
+    \@ifundefined{mybackrefpage@#1}{%
+      \@biblabel{#2}%
+    }{%
+      [\hyperlink{page.\@nameuse{mybackrefpage@#1}}{#2}]%
+    }%
+    \hyper@natanchorend
+  }%
+}
+\makeatother
+
+\providecommand{\email}[1]{\href{mailto:#1}{\urlstyle{tt}\nolinkurl{#1}}}

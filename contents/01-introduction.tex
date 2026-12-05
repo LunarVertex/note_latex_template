@@ -1,0 +1,46 @@
+% !TEX root = ../main.tex
+\section{引言}
+
+这是我个人的学习笔记模板，适用于数学、编程、算法等各类主题\cite{apostol1983proof}；传感器网络示例参见文献\cite{pottie2000embedding}。
+
+正文强调只保留两个语义色：\emnote{莓紫用于关键结论}，\hlred{砖红用于警示与易错点}。
+青色归给标题与链接体系，金色归给提示框，不再在正文里并列出现。
+
+\begin{theorem}[算术平均—几何平均不等式]
+对任意非负实数 $a_1,a_2,\dots,a_n$，有
+\[
+\sqrt[n]{a_1a_2\cdots a_n}\ \le\ \frac{a_1+a_2+\cdots+a_n}{n},
+\]
+且等号成立当且仅当 $a_1=a_2=\cdots=a_n$。
+\end{theorem}
+
+\begin{noteinfobox}[补充]
+本模板采用题头框、摘要框和低饱和彩色分级标题；正文使用宋体，标题使用微软雅黑无衬线字，页眉左侧为笔记名、右侧为当前章节名，页脚左侧为简称、右侧为页码。
+\end{noteinfobox}
+
+\subsection{使用方式}
+
+\begin{enumerate}
+  \item 在 \texttt{config/} 中按职责修改颜色、字体与盒子样式。
+  \item 在正文中使用 \texttt{\textbackslash notetitle} 与 \texttt{\textbackslash noteabstract} 生成题头。
+  \item 长笔记可按主题分卷：用 \texttt{\textbackslash notegroup\{主题名\}} 在目录中插入分组色带；短笔记不分组即可。
+\end{enumerate}
+
+\subsubsection{版式细节}
+
+行内公式使用常规字号，例如 $g = \frac{1}{K}\sum_{i=1}^{K} g_i$；需要放大时可显式使用 \texttt{\textbackslash displaystyle}。
+
+代码块使用中性浅灰底、灰色左色条与 Consolas 等宽字体，行距略紧于正文。默认不加行号，
+以免复制代码时把行号一并带走；需要时在环境参数里加 \texttt{style=mynumbered} 即可
+为该代码块单独开启行号。
+
+\begin{notecode}[language=Python]
+import numpy as np
+
+def gradient(X, y, lr=1e-3):   # 梯度下降，迭代求最小二乘解
+    w = np.zeros(X.shape[1])
+    for _ in range(1000):
+        grad = X.T @ (X @ w - y) / len(y)
+        w -= lr * grad          # 更新参数
+    return w
+\end{notecode}

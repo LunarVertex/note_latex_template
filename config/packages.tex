@@ -1,0 +1,42 @@
+% config/packages.tex — 宏包集中加载
+% 加载顺序存在依赖：hyperref 需在 natbib / tocloft / tcolorbox 之后，请勿随意调整。
+
+% 警告过滤（须最先加载）
+\usepackage{silence}
+\WarningFilter{hyperref}{Token not allowed in a PDF string}
+
+% 页面
+\usepackage[a4paper, left=3.0cm, right=3.0cm, top=2.2cm, bottom=2.0cm,
+            headheight=21pt, includeheadfoot]{geometry}
+\usepackage{lastpage}
+
+% 字体与颜色
+\usepackage{fontspec}
+\usepackage{xcolor}
+
+% 版式
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, listings, breakable}
+
+% 内容元素
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs, multirow, tabularx, longtable, threeparttable, threeparttablex}
+\usepackage{float}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[perpage,bottom,hang]{footmisc}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
+
+% 文献与链接（顺序敏感）
+\usepackage[super]{natbib}
+\usepackage[backref=page]{hyperref}
+\usepackage{doi}

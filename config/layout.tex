@@ -1,0 +1,125 @@
+% config/layout.tex — 页面、段落、标题、页眉页脚与目录
+% 依赖 colors.tex 中的 \noteTitleBar 与各配色宏，加载顺序不可前置。
+
+% ---------- 段落 ----------
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+% 行距用 setspace 而非 \renewcommand{\baselinestretch}：后者会渗进表格、目录、
+% 盒子标题等本不该放大行距的地方，且需要手动 \selectfont 才生效。
+% 1.22 对宋体五号偏挤（两行中文几乎相接），1.35 更贴合中文正文。
+\setstretch{1.35}
+
+% ---------- 标题样式 ----------
+% 一级标题：青色竖条 + 青色编号 + 深色标题（与参考的纯蓝标题区分）
+% 上 2.0em / 下 0.9em：原来 1.1em/0.55em 太贴正文，读起来像压在段落上；
+% 标题需要“落地”的余量，也要和上文拉开才看得出层级切换。
+\titleformat{\section}
+  {\Large\bfseries\sffamily\color{noteInk}}
+  {\noteTitleBar\ \thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.0em}{0.9em}
+
+% 不带编号的一级标题（\section*，如 thebibliography 内部的“参考文献”）默认会退回
+% 类样式，导致它和“目录”“1 引言”不是一套（无竖条、无配色）。
+% 这里必须把竖条写进最后一个参数（标题前的 code）而不是 label 参数：
+% starred 形式下 label 会被丢弃，写在 label 里的竖条画不出来（实测过）。
+% 注意必须写 numberless：只写 name=\section 会覆盖上面带编号的普通 \section 格式，
+% 导致正文一级标题丢失编号（目录与页眉仍有编号，出现不一致）。
+\titleformat{name=\section,numberless}[hang]
+  {\Large\bfseries\sffamily\color{noteInk}}
+  {}{0.6em}
+  {\noteTitleBar\hspace{0.6em}}
+\titlespacing*{name=\section,numberless}{0pt}{2.0em}{0.9em}
+
+% 二级标题：仅编号着色，标题用主色
+\titleformat{\subsection}
+  {\large\bfseries\sffamily\color{notePrimary}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.4em}{0.55em}
+
+% 三级标题：橄榄金
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\sffamily\color{noteGold}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{1.1em}{0.4em}
+
+% ---------- 页眉页脚 ----------
+% 页眉左/页脚左文字在 config/metadata.tex 中定义
+\pagestyle{fancy}
+\fancyhf{}
+% 页眉右侧显示当前章号与章节名（此前固定为 \notegroup 写入的分组名；
+% 短笔记里一个分组只包一节，分组名没有信息量，故改为跟随章节）。
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[L]{\sffamily\color{notePrimary}\small \noteHeaderText}
+\fancyhead[R]{\sffamily\color{noteMuted}\small \rightmark}
+\fancyfoot[L]{\sffamily\color{notePrimary}\small \noteFooterText}
+\fancyfoot[R]{\sffamily\color{notePrimary}\small \thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{noteRule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\sffamily\color{notePrimary}\small \noteHeaderText}
+  \fancyhead[R]{\sffamily\color{noteMuted}\small \rightmark}
+  \fancyfoot[L]{\sffamily\color{notePrimary}\small \noteFooterText}
+  \fancyfoot[R]{\sffamily\color{notePrimary}\small \thepage}
+  \renewcommand{\headrulewidth}{0.6pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{noteRule}\leaders\hrule height \headrulewidth\hfill}}
+}
+
+% ---------- 目录 ----------
+% \contentsname 保持纯文本：字体命令写在这里会被写进 PDF 书签（也是文件开头
+% 那条 WarningFilter 存在的根因）。着色与竖条统一交给 \cfttoctitlefont。
+\renewcommand{\contentsname}{目录}
+% 与正文 \section 同一套：同一根竖条 + 同样的深色文字。
+% 此前文字用 notePrimary（青色），与深色的“1 引言”不一致，三处一级标题应完全同款。
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\sffamily
+  \noteTitleBar\hspace{0.6em}\color{noteInk}}
+\renewcommand{\cftaftertoctitle}{\vspace{0.4em}}
+
+% 分组条目：青色加粗，无页码；整条极浅青通栏色带，语义直接是“分区”，
+% 避免孤立的暖色小方块被误读成状态标记
+\renewcommand{\cftpartfont}{\large\bfseries\sffamily\color{notePrimary}}
+\renewcommand{\cftpartpagefont}{\color{notePrimary}}
+\renewcommand{\cftpartfillnum}[1]{%
+  {\cftpartleader}%
+  \cftpartafterpnum\par}
+\renewcommand{\cftpartleader}{}
+\setlength{\cftbeforepartskip}{1.0em}
+\setlength{\cftpartindent}{0pt}
+% 目录分组条目简洁排版（不拉伸、不显示页码）
+% 用圆角盒子而不是 \colorbox：\colorbox 是内核命令只能画直角，与题头框、摘要框、
+% 提示框、定理框、代码块的圆角不统一。
+% 这里必须用 tcolorbox 环境而不是 \tcbox：\tcbox 是行内盒，width=\linewidth 不生效，
+% 会缩回贴着文字宽度。间距交给盒子的 before/after skip，不再额外 \addvspace。
+\makeatletter
+\renewcommand{\l@part}[2]{%
+  \ifnum \c@tocdepth >-2\relax
+    \begingroup
+      \parindent\z@
+      % 分组色带是整块色带、不配左条（leftrule=0pt 免得多占 3pt 缩进），
+      % 与盒子体系共用圆角/底色语言即可
+      \begin{tcolorbox}[notebox, colback=notePrimaryPale, colframe=notePrimaryPale,
+                        leftrule=0pt,
+                        halign=left,
+                        left=8pt, right=8pt, top=4pt, bottom=4pt,
+                        before skip=\cftbeforepartskip, after skip=0.45em]
+        {\cftpartfont #1\strut}
+      \end{tcolorbox}
+    \endgroup
+  \fi}
+\makeatother
+
+% section / subsection 条目：深色标题 + 青色页码（与参考相反）
+\renewcommand{\cftsecfont}{\sffamily\color{noteInk}}
+\renewcommand{\cftsecpagefont}{\color{notePrimary}}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0.45em}
+\setlength{\cftsecindent}{0pt}
+
+\renewcommand{\cftsubsecfont}{\sffamily\color{notePrimaryLight}}
+\renewcommand{\cftsubsecpagefont}{\color{notePrimaryLight}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesubsecskip}{0.1em}
+\setlength{\cftsubsecindent}{1.8em}
+\setlength{\cftsubsecnumwidth}{2.2em}

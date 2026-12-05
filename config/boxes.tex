@@ -1,0 +1,180 @@
+% config/boxes.tex — 盒子体系、自定义环境、强调宏与代码块
+% 所有标注块共用一套视觉语言：浅色底 + 3pt 左侧色条 + 无全周外框。
+
+% ---------- 盒子基样式 ----------
+% 此前五类盒子是两套语言（题头框、摘要框用全周细框，定理框、提示框、代码块用左色条），
+% 放在一起明显不统一。现统一为浅色底 + 3pt 左侧色条 + 无全周外框。
+% 选它而不是“全部加全周细框”，因为左色条 + 浅底是文档标注块的通用语言，
+% 且左条颜色本身就承载语义（青=定义、莓紫=强调、金=提示、灰=代码），
+% 全页少一圈圈边框轮廓，视觉更轻。圆角、内边距、标题排版一并统一。
+\tcbset{
+  notebox/.style={
+    enhanced,
+    boxrule=0pt,
+    leftrule=3pt,
+    arc=1.5mm, outer arc=1.5mm,
+    boxsep=0pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    % 实测（300dpi 像素扫描，top->标题墨迹）：toptitle=0 → 0.2pt（贴顶元凶）；
+    % toptitle=4 → 4.1pt；toptitle=6 → ≈6.2pt，与底边 7.2pt 基本对称，取 6pt。
+    toptitle=6pt, bottomtitle=2pt,
+    % 标题与正文之间不画分隔线：底色本就与正文相同，那条线没有承载任何信息
+    titlerule=0pt,
+    fonttitle=\bfseries\sffamily,
+    halign title=left,
+    before skip=1.0em, after skip=0.6em,
+  }
+}
+
+% \notetitle{页眉短名}{主标题}{副标题}{作者行}{年份}
+% 去重：页眉左侧已有“个人笔记 · NOTES”，题头框首行不再重复它（#1 保留以兼容既有调用），
+% 右侧改为日期 + 总页数，让首行承载“什么时候、多长”而非再抄一遍笔记名。
+\newcommand{\notetitle}[5]{%
+\begin{tcolorbox}[notebox, colback=notePrimaryPale, colframe=notePrimary,
+                  top=9pt, bottom=9pt]
+\hfill{\color{noteMuted}\small\sffamily #5\quad 共\pageref{LastPage}页}\par
+\vspace{2pt}
+{\color{notePrimary}\LARGE\bfseries\sffamily #2}\par
+{\color{notePrimaryLight}\large\sffamily #3}\par
+\vspace{2pt}
+{\color{noteMuted}\small #4}
+\end{tcolorbox}}
+
+% 摘要框：浅莓紫底 + 莓紫左条（继承 notebox，与其他盒子同一语言）
+% 上下内边距由 \noteabstractTB 控制，默认 7pt；在正文重定义即可调整。
+\newcommand{\noteabstractTB}{7pt}
+\newtcolorbox{noteabstract}[1][本文摘要]{
+  notebox,
+  colback=noteAccentPale,
+  colframe=noteAccent,
+  top=\noteabstractTB, bottom=\noteabstractTB,
+  colbacktitle=noteAccentPale,
+  coltitle=noteAccent,
+  title={#1},
+}
+
+% 提示框：橄榄金左条 + 极浅金底
+\newtcolorbox{noteinfobox}[1][补充]{
+  notebox,
+  colback=noteGoldPale,
+  colframe=noteGold,
+  colbacktitle=noteGoldPale,
+  coltitle=noteGold,
+  title={#1},
+}
+
+% 分组命令：强制分页并在目录插入一条分组色带，供长笔记按主题分卷使用；
+% 短笔记不必调用。其中的 \markright 只在分组页生效，进入 \section 后页眉右侧
+% 由 \sectionmark 接管为章节名（见页眉设置）。
+\newcommand{\notegroup}[1]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{part}{#1}%
+  \markright{#1}%
+}
+
+% 彩色强调
+% 语义约定（正文只用两个语义色，其余两个为兼容保留）：
+%   \hlpurple / \emnote  莓紫 = 关键强调（默认）
+%   \hlred               砖红 = 警示、易错点
+%   \hlblue              兼容保留，青色已分配给标题与链接体系，正文不建议再用
+%   \hlgreen             兼容保留，金色已分配给提示框与三级标题，正文不建议再用
+% 砖红与莓紫色相接近，请勿在同一行内并列使用，以免被读成同一种标记。
+\newcommand{\hlred}[1]{{\color{noteCrimson}#1}}
+\newcommand{\hlblue}[1]{{\color{notePrimary}#1}}
+\newcommand{\hlgreen}[1]{{\color{noteGold}#1}}
+\newcommand{\hlpurple}[1]{{\color{noteAccent}#1}}
+\newcommand{\emnote}[1]{{\color{noteAccent}#1}}
+
+% ---------- 定理环境 ----------
+% 并入盒子体系：极浅青底 + 左侧青条 + 标题同色系，与 noteinfobox 使用同一套视觉语言。
+% 用宏包官方的 \tcolorboxenvironment 包装已有环境，\begin{theorem} 等接口与按节编号不变。
+% （不能改用重定义 \@begintheorem 的做法：amsthm 在 \newtheorem 时已把结束宏 \let 快照，
+%   之后重定义 \@endtheorem 不会生效，盒子只有开头没有结尾会直接编译失败。）
+% 注意第 6、7 参数：第 6 是标题后标点（中文留空），第 7 是标题后间距，
+% 必须是纯长度值（如 .7em）。写成 \quad 或 \z@ 会被 amsthm 拼成 \hskip\hskip，
+% 触发 “Missing number / Illegal unit of measure” 而编译失败。
+\newtheoremstyle{notethmstyle}
+  {0pt}{0pt}{\upshape}{0pt}
+  {\sffamily\bfseries\color{notePrimary}}{}{.7em}{}
+\theoremstyle{notethmstyle}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}{定义}[section]
+\newtheorem{example}{例}[section]
+
+\tcbset{
+  notethmbox/.style={
+    notebox,
+    colback=notePrimaryPale,
+    colframe=notePrimary,
+    top=5pt, bottom=5pt,
+    % amsthm 的 trivlist 自带间距，盒子外部间距收小避免叠加过松
+    before skip=0.9em, after skip=0.5em,
+  }
+}
+\tcolorboxenvironment{theorem}{notethmbox}
+\tcolorboxenvironment{definition}{notethmbox}
+\tcolorboxenvironment{example}{notethmbox}
+
+% ---------- 代码块 ----------
+% 推荐用 notecode 环境。
+%
+% 为什么不用 lstlisting 自己的框线：它的 backgroundcolor / frame=L / numbers 三层
+% 分别按不同左边距变量绘制，实测无法对齐（frame=L 的左条会落到底色块外，叠加
+% rulesep 还会画出双线）。因此底色与边框统一交给 tcolorbox，listings 只管代码。
+%
+% 配色刻意用中性灰而不是主题青：浅青底 + 左色条那套是“提示框”的语言，用在代码上
+% 会让人读不出这是代码（实测对比过，代码感明显更弱）。
+%
+% 默认不加行号：PDF 的行号排在正文文本流里，读者选中代码复制时会把行号一起带走，
+% 粘回编辑器还得逐行删干净。笔记里的代码块通常十几行，行号“引用第几行”的价值
+% 抵不上每次复制都要清理的麻烦。确实需要时按下面的 mynumbered 单块开启。
+\lstdefinestyle{mycode}{
+  % 行距 1.3：比正文的 1.35 略紧，但代码字号更小、行内元素单纯，单行观感仍然透气。
+  % 1.05 会把行压成一片、读不出层次；1.5 偏散，短代码块上下留白显得空。
+  basicstyle=\ttfamily\small\linespread{1.3}\selectfont,
+  keywordstyle=\color{notePrimary}\bfseries,
+  % 注释不用斜体：中文伪斜体发歪，且注释斜体在代码里像正文批注
+  commentstyle=\color{noteMuted},
+  stringstyle=\color{noteAccent},
+  numbers=none,
+  % fullflexible + keepspaces 让空格宽度真实反映源码缩进，代码排版的关键
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  tabsize=4,
+  showstringspaces=false,
+  backgroundcolor=\color{noteCodeBg}
+}
+\lstset{style=mycode}
+
+% 需要行号的单个代码块用这个样式：
+%   \begin{notecode}[language=Python, style=mynumbered]
+% 行号列的左边距在这里一并给出——无行号时必须为 0，否则代码左侧会空出一段无意义的话。
+% 行号与代码同字号（\small）；用 \tiny 会缩成米粒。配色跟模板主色，兼作行号列标识。
+\lstdefinestyle{mynumbered}{
+  style=mycode,
+  numbers=left,
+  numberstyle=\small\linespread{1.3}\selectfont\color{notePrimary},
+  stepnumber=1,
+  numbersep=1.0em,
+  framexleftmargin=2.6em,
+  xleftmargin=2.6em,
+}
+
+% 代码盒子：中性浅灰底 + 细边框 + 稍重的左条，支持跨页断开。
+% 可选参数透传给 listings，例如 \begin{notecode}[language=C++]
+\newtcblisting{notecode}[1][]{
+  notebox,
+  colback=noteCodeBg,
+  % 左条保持中性灰（代码刻意不用主题色），但粗细与圆角与其他盒子统一
+  colframe=noteCodeFrame,
+  left=12pt, right=10pt, top=8pt, bottom=8pt,
+  % 代码块上下间距比通用盒子更紧：代码常成组出现，沿用 notebox 的 1.0em/0.6em
+  % 会让相邻代码块之间叠加到 1.6em，视觉上断开。这里单独收紧，不影响其他盒子。
+  before skip=0.7em, after skip=0.45em,
+  listing only,
+  breakable,
+  % 行号相关的左边距不写在这里，统一由 mynumbered 样式提供（见上）。
+  listing options={style=mycode, #1},
+}

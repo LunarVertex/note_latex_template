@@ -1,0 +1,23 @@
+# LaTeX 编译产物（已由 latexmkrc 统一输出到 build/）
+build/*
+!build/.gitkeep
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.listing
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+
+# 编辑器 / 系统
+*.swp
+.DS_Store
+Thumbs.db
+
+# 本地工作区数据（不随模板发布）
+.workbuddy/

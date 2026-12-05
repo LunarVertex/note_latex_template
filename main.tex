@@ -1,0 +1,40 @@
+% !TeX encoding = UTF-8
+\documentclass[UTF8,zihao=5]{ctexart}
+
+% ---------- 模板配置：按职责分层，加载顺序有依赖，请勿调整 ----------
+\input{config/metadata}   % 标题 / 作者 / 页眉页脚文字（复用模板时改这里）
+\input{config/packages}   % 宏包
+\input{config/colors}     % 配色
+\input{config/fonts}      % 字体
+\input{config/boxes}      % 盒子 / 定理 / 代码块 / 强调宏
+\input{config/layout}     % 页面 / 标题 / 页眉页脚 / 目录
+\input{config/functions}  % 列表 / 图表 / 数学 / 文献 / 链接
+
+\begin{document}
+
+% 页眉右侧初始显示“目录”
+\markright{\contentsname}
+
+% 首页题头与摘要（内容在 contents/00-abstract.tex）
+\notetitle{\noteMetaHeader}{\noteMetaTitle}{\noteMetaSubtitle}{\noteMetaAuthor}{\noteMetaYear}
+\input{contents/00-abstract}
+
+% 目录
+\tableofcontents
+\clearpage
+
+% 正文各章节：按编号顺序追加即可
+\input{contents/01-introduction}
+
+% 参考文献部分，BibTeX 调用
+\clearpage
+% thebibliography 用的是不带编号的 \section*，既不会触发 \sectionmark，也不会生成
+% 跳转锚点。若不先 \phantomsection 造一个，\addcontentsline 会沿用“当前最后一个
+% 锚点”（此处即上文代码块的 lstnumber 锚点），导致点击目录“参考文献”跳到代码块。
+\phantomsection
+% \markright 影响其后文字所在的页，因此必须放在 \bibliography 之前，不能放在之后。
+\markright{参考文献}
+\bibliography{refs}
+\addcontentsline{toc}{section}{参考文献}
+
+\end{document}

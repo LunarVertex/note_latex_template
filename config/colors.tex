@@ -1,0 +1,28 @@
+% config/colors.tex — 配色方案与标题竖条
+% 配色独立于版式定义，换主题时只需改本文件。
+
+% 不同于参考文档的蓝/橙/绿/紫体系
+\definecolor{notePrimary}{HTML}{0F6E7A}       % 深青：主色
+\definecolor{notePrimaryLight}{HTML}{3E8A93}  % 浅青：次级文字（压深后白底对比度约 4.3:1）
+\definecolor{notePrimaryFrame}{HTML}{A9CFD2}  % 边框青
+\definecolor{notePrimaryPale}{HTML}{EAF4F4}   % 极浅青底
+\definecolor{noteAccent}{HTML}{B23A6B}        % 莓紫：强调
+\definecolor{noteAccentPale}{HTML}{FBEFF5}    % 极浅莓紫底
+\definecolor{noteGold}{HTML}{7D6B2F}          % 橄榄金：三级标题
+\definecolor{noteGoldPale}{HTML}{F5F1DD}      % 极浅金底
+\definecolor{noteCrimson}{HTML}{A4243B}       % 砖红：重点提示
+\definecolor{noteInk}{HTML}{263238}           % 正文近黑
+\definecolor{noteMuted}{HTML}{5A6672}         % 辅助灰
+\definecolor{noteRule}{HTML}{BFC9CA}          % 分隔线
+\definecolor{noteLink}{HTML}{3A5A72}          % 蓝灰：超链接专用（与正文强调色分离）
+% 代码块专用中性灰：刻意不用主题色，避免代码块和“提示框”混淆而失去代码感
+\definecolor{noteCodeBg}{HTML}{F6F7F8}        % 代码底色（近中性浅灰）
+\definecolor{noteCodeFrame}{HTML}{DDE3E4}     % 代码边框/左条
+
+% 一级标题（含目录标题、参考文献标题）共用的青色竖条。
+% 参数用像素扫描实测标定（300dpi，每 0.01em ≈ 1.1px，负 delta = 竖条偏上）：
+%   [-0.05em]{1.05em} → 偏上 0.47mm（肉眼可见）
+%   [-0.09em]{0.97em} → 偏上 0.20mm
+%   [-0.11em]{0.95em} → 实测约 0.04mm，肉眼不可见，取此值
+% 三处一级标题统一用这个宏，避免改了一处漏了另两处。
+\newcommand{\noteTitleBar}{\textcolor{notePrimary}{\rule[-0.11em]{2.5pt}{0.95em}}}

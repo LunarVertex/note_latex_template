@@ -1,0 +1,16 @@
+% config/fonts.tex — 字体配置
+% 中英混排：正文宋体 / Times New Roman，无衬线标题微软雅黑，代码 Consolas。
+
+\setmainfont{Times New Roman}[Ligatures=TeX]
+\setsansfont{Microsoft YaHei}[Scale=0.95]
+% 等宽字体选 Consolas（Windows 自带的编程字体）：有真实的粗体/斜体字形，
+% 字形宽高比和标点间距都是为读代码设计的。
+% 不用 TeX Gyre Cursor（Courier 系打字机字体）：笔画细、字距宽，代码看起来像
+% 老式打字稿，是“代码块没有代码感”的主要来源之一。
+% 若机器上没有 Consolas，可改回 TeX Gyre Cursor 或 Source Code Pro。
+\setmonofont{Consolas}
+\setCJKmainfont{SimSun}[AutoFakeBold=2, AutoFakeSlant=0.2]
+\setCJKsansfont{Microsoft YaHei}[AutoFakeBold=2]
+% 中文等宽沿用宋体：代码块内的中文注释宽度无法与 Consolas 严格等宽对齐，
+% 这点无法在系统自带字体里根治（需要 Sarasa Mono SC 一类中英等宽字体）。
+\setCJKmonofont{SimSun}[AutoFakeBold=1]
