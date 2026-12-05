@@ -4,6 +4,8 @@
 
 原本是单个文件堆下来的，后来实在不好改，就按职责拆成了 `config/` 下几个文件。想换主题，基本只动 `colors.tex`。
 
+![正文页示例](figures/preview.png)
+
 ## 编译
 
 必须用 XeLaTeX。里面用了 `fontspec` 和中文字体，pdfLaTeX 会直接报错。
